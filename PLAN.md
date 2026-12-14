@@ -10,7 +10,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 4. **Resource structure** — one `src/modules/accounts/` resource for account creation/balance reads, deposits, and transfers; shared middleware stays under `src/middlewares/`.
 5. **Implement accounts operations** — create/read accounts, deposit, then transfer with validation, atomic balance updates, and idempotency. Plan each operation before implementing it.
 6. **Tests** — native `node:test` with in-memory SQLite; cover account operations, validation, successful/refused transfers, idempotency outcomes and conflicts, and concurrent transfers preserving balances. **Complete.**
-7. **Finalize README** — prerequisites, setup, one-command startup, automatic migrations, test command, reference to all endpoints.
+7. **Finalize README** — prerequisites, setup, one-command startup, automatic migrations, test command, reference to all endpoints. **Complete.**
 
 ## API and business rules
 
@@ -32,7 +32,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - [x] Deposit
 - [x] Transfer
 - [x] Tests
-- [ ] README
+- [x] README
 
 ## Completed phase: schema and migrations
 
@@ -65,13 +65,13 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - Use a fresh in-memory SQLite database per operation test. `npm test` builds the TypeScript app before running the tests; it does not start the persistent server.
 - The transfer tests exposed and fixed a destination balance update that was not being executed. All 17 tests pass.
 
-## Next phase plan: finalize README
+## Completed phase: finalize README
 
-- Document the account and health/readiness endpoints, required Idempotency-Key header, error behavior, prerequisites, one-command server startup, automatic migrations, and test command.
+- Document prerequisites and configuration, one-command startup and automatic migrations, health/readiness behavior, every account endpoint with request and response examples, validation and idempotency behavior, error codes, and test commands.
 
 ## Completed operation: create account
 
-- Add `POST /accounts` under the accounts module. Accept an empty body, insert an account using database defaults, and return `201` with its ID, zero balance, and ISO timestamp.
+- Add `POST /accounts` under the accounts module. Accept an empty body, insert an account using database defaults, and return `201` with its ID, zero balance, and Unix epoch-millisecond timestamp.
 - Keep request validation in Zod and persistence in the accounts repository. TypeScript build passes.
 
 ## Completed operation: read balance
@@ -87,7 +87,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 ## Completed operation: transfer
 
-- Add `POST /transfers`; validate distinct positive account IDs, positive safe-integer `amountPaise`, and the required `Idempotency-Key`.
+- Add `POST /accounts/transfer`; validate distinct positive account IDs, positive safe-integer `amountPaise`, and the required `Idempotency-Key`.
 - Hash the validated request; replay a matching successful transfer and reject key reuse with different input.
 - In one immediate SQLite transaction, check both accounts and source funds, update both balances in account-ID order, and record successful transfers only. Insufficient funds returns `409` without recording the key; TypeScript build passes.
 - Check each update result: a missing source or destination returns `404`, while any failure rolls back both balance changes.
