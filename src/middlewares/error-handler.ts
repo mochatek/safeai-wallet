@@ -14,7 +14,7 @@ const createErrorHandler =
     const code =
       error instanceof AppError
         ? error.code
-        : APP_ERRORS.INTERNAL_SERVER_ERROR.code;
+        : APP_ERRORS.UNEXPECTED.code;
 
     const message = error.message || APP_ERRORS[code].message;
     const status = APP_ERRORS[code].status;

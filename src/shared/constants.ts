@@ -6,13 +6,13 @@ const TRANSACTION_KIND = {
 } as const;
 
 const APP_ERRORS = {
-  NOT_FOUND: {
-    code: "NOT_FOUND",
+  MISSING: {
+    code: "MISSING",
     status: 404,
     message: "The requested resource was not found.",
   },
-  INVALID_REQUEST: {
-    code: "INVALID_REQUEST",
+  INVALID: {
+    code: "INVALID",
     status: 400,
     message:
       "The request could not be understood or was missing required parameters.",
@@ -22,8 +22,8 @@ const APP_ERRORS = {
     status: 409,
     message: "The request conflicts with the current state of the resource.",
   },
-  INTERNAL_SERVER_ERROR: {
-    code: "INTERNAL_SERVER_ERROR",
+  UNEXPECTED: {
+    code: "UNEXPECTED",
     status: 500,
     message: "An unexpected error occurred on the server.",
   },

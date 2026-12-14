@@ -13,7 +13,7 @@ const createAccountsService = (repository: AccountsRepository) => {
 
     if (!account)
       throw new AppError(
-        APP_ERRORS.NOT_FOUND.code,
+        APP_ERRORS.MISSING.code,
         "No account exists with the provided ID.",
       );
 

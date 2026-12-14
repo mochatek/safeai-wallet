@@ -47,7 +47,7 @@ const createAccountsRepository = (database: WalletDatabase) => {
 
         if (!account)
           throw new AppError(
-            APP_ERRORS.NOT_FOUND.code,
+            APP_ERRORS.MISSING.code,
             "No account exists with the provided ID.",
           );
 
@@ -122,7 +122,7 @@ const createAccountsRepository = (database: WalletDatabase) => {
 
               if (!sourceExists)
                 throw new AppError(
-                  APP_ERRORS.NOT_FOUND.code,
+                  APP_ERRORS.MISSING.code,
                   "Source account does not exist.",
                 );
 
@@ -143,7 +143,7 @@ const createAccountsRepository = (database: WalletDatabase) => {
 
             if (!updatedAccount)
               throw new AppError(
-                APP_ERRORS.NOT_FOUND.code,
+                APP_ERRORS.MISSING.code,
                 "Destination account does not exist.",
               );
           }

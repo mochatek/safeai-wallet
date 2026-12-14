@@ -18,7 +18,7 @@ const createAccountsHandler = (service: AccountsService) => {
 
     if (!parsedBody.success)
       throw new AppError(
-        APP_ERRORS.INVALID_REQUEST.code,
+        APP_ERRORS.INVALID.code,
         "The request body must be empty.",
       );
 
@@ -36,7 +36,7 @@ const createAccountsHandler = (service: AccountsService) => {
 
     if (!parsedParams.success)
       throw new AppError(
-        APP_ERRORS.INVALID_REQUEST.code,
+        APP_ERRORS.INVALID.code,
         "The account ID must be a positive integer.",
       );
 
@@ -52,7 +52,7 @@ const createAccountsHandler = (service: AccountsService) => {
     const parsedParams = accountIdParamsSchema.safeParse(request.params);
     if (!parsedParams.success)
       throw new AppError(
-        APP_ERRORS.INVALID_REQUEST.code,
+        APP_ERRORS.INVALID.code,
         "The account ID must be a positive integer.",
       );
 
@@ -61,14 +61,14 @@ const createAccountsHandler = (service: AccountsService) => {
     );
     if (!parsedKey.success)
       throw new AppError(
-        APP_ERRORS.INVALID_REQUEST.code,
+        APP_ERRORS.INVALID.code,
         "A valid Idempotency-Key header is required.",
       );
 
     const parsedBody = depositRequestSchema.safeParse(request.body);
     if (!parsedBody.success)
       throw new AppError(
-        APP_ERRORS.INVALID_REQUEST.code,
+        APP_ERRORS.INVALID.code,
         "amountPaise must be a positive safe integer.",
       );
 
@@ -92,14 +92,14 @@ const createAccountsHandler = (service: AccountsService) => {
     );
     if (!parsedKey.success)
       throw new AppError(
-        APP_ERRORS.INVALID_REQUEST.code,
+        APP_ERRORS.INVALID.code,
         "A valid Idempotency-Key header is required.",
       );
 
     const parsedBody = transferRequestSchema.safeParse(request.body);
     if (!parsedBody.success)
       throw new AppError(
-        APP_ERRORS.INVALID_REQUEST.code,
+        APP_ERRORS.INVALID.code,
         parsedBody.error.issues
           .map((issue) => {
             const path = issue.path.join(".");
@@ -120,7 +120,7 @@ const createAccountsHandler = (service: AccountsService) => {
       fromAccountId: transaction.fromAccountId,
       toAccountId: transaction.toAccountId,
       transferPaise: transaction.amountPaise,
-      transferedAt: transaction.createdAt,
+      transferredAt: transaction.createdAt,
     });
   };
 

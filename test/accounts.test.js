@@ -98,7 +98,7 @@ describe("account operations", () => {
       assert.throws(
         () => service.getBalance(missingAccountId),
         (error) =>
-          error instanceof AppError && error.code === APP_ERRORS.NOT_FOUND.code,
+          error instanceof AppError && error.code === APP_ERRORS.MISSING.code,
       );
     });
   });
@@ -117,7 +117,7 @@ describe("account operations", () => {
 
       assert.throws(
         () => service.deposit(missingAccountId, 100, "deposit-1"),
-        (error) => error instanceof AppError && error.code === APP_ERRORS.NOT_FOUND.code,
+        (error) => error instanceof AppError && error.code === APP_ERRORS.MISSING.code,
       );
 
       const account = service.createAccount();
@@ -285,7 +285,7 @@ describe("account operations", () => {
             "retry-after-create",
           ),
         (error) =>
-          error instanceof AppError && error.code === APP_ERRORS.NOT_FOUND.code,
+          error instanceof AppError && error.code === APP_ERRORS.MISSING.code,
       );
 
       const destination = service.createAccount();
