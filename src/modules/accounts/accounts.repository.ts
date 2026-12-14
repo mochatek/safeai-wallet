@@ -37,9 +37,12 @@ const createAccountsRepository = (database: WalletDatabase) => {
         }
 
         const account = tx
-          .select()
-          .from(accounts)
+          .update(accounts)
+          .set({
+            balancePaise: sql<number>`${accounts.balancePaise} + ${input.amountPaise}`,
+          })
           .where(eq(accounts.id, input.accountId))
+          .returning()
           .get();
 
         if (!account)
@@ -47,13 +50,6 @@ const createAccountsRepository = (database: WalletDatabase) => {
             APP_ERRORS.NOT_FOUND.code,
             "No account exists with the provided ID.",
           );
-
-        tx.update(accounts)
-          .set({
-            balancePaise: sql<number>`${accounts.balancePaise} + ${input.amountPaise}`,
-          })
-          .where(eq(accounts.id, input.accountId))
-          .run();
 
         const transaction = tx
           .insert(transactions)
@@ -102,22 +98,6 @@ const createAccountsRepository = (database: WalletDatabase) => {
         );
 
         for (const accountId of accountIds) {
-          const account = tx
-            .select()
-            .from(accounts)
-            .where(eq(accounts.id, accountId))
-            .get();
-
-          if (!account)
-            throw new AppError(
-              APP_ERRORS.NOT_FOUND.code,
-              accountId === input.fromAccountId
-                ? "Source account does not exist."
-                : "Destination account does not exist.",
-            );
-        }
-
-        for (const accountId of accountIds) {
           if (accountId === input.fromAccountId) {
             const updatedAccount = tx
               .update(accounts)
@@ -133,18 +113,39 @@ const createAccountsRepository = (database: WalletDatabase) => {
               .returning({ id: accounts.id })
               .get();
 
-            if (!updatedAccount)
+            if (!updatedAccount) {
+              const sourceExists = tx
+                .select({ id: accounts.id })
+                .from(accounts)
+                .where(eq(accounts.id, accountId))
+                .get();
+
+              if (!sourceExists)
+                throw new AppError(
+                  APP_ERRORS.NOT_FOUND.code,
+                  "Source account does not exist.",
+                );
+
               throw new AppError(
                 APP_ERRORS.CONFLICT.code,
                 "The source account has insufficient funds.",
               );
+            }
           } else {
-            tx.update(accounts)
+            const updatedAccount = tx
+              .update(accounts)
               .set({
                 balancePaise: sql<number>`${accounts.balancePaise} + ${input.amountPaise}`,
               })
               .where(eq(accounts.id, accountId))
-              .run();
+              .returning({ id: accounts.id })
+              .get();
+
+            if (!updatedAccount)
+              throw new AppError(
+                APP_ERRORS.NOT_FOUND.code,
+                "Destination account does not exist.",
+              );
           }
         }
 
