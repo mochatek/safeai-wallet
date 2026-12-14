@@ -11,6 +11,7 @@ const createAccountsRouter = (database: WalletDatabase) => {
   const router = Router();
 
   router.post("/accounts", handler.create);
+  router.get("/accounts/:id/balance", handler.getBalance);
 
   return router;
 };

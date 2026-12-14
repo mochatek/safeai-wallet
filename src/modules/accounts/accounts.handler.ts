@@ -1,6 +1,9 @@
 import type { RequestHandler } from "express";
 import { AppError } from "../../shared/error.js";
-import { createAccountRequestSchema } from "./accounts.schema.js";
+import {
+  accountIdParamsSchema,
+  createAccountRequestSchema,
+} from "./accounts.schema.js";
 import type { createAccountsService } from "./accounts.service.js";
 import { APP_ERRORS } from "../../shared/constants.js";
 
@@ -11,7 +14,10 @@ const createAccountsHandler = (service: AccountsService) => {
     const parsedBody = createAccountRequestSchema.safeParse(request.body ?? {});
 
     if (!parsedBody.success)
-      throw new AppError(APP_ERRORS.BAD_REQUEST.code, "The request body must be empty.");
+      throw new AppError(
+        APP_ERRORS.INVALID_REQUEST.code,
+        "The request body must be empty.",
+      );
 
     const account = service.createAccount();
 
@@ -22,7 +28,24 @@ const createAccountsHandler = (service: AccountsService) => {
     });
   };
 
-  return { create };
+  const getBalance: RequestHandler = (request, response) => {
+    const parsedParams = accountIdParamsSchema.safeParse(request.params);
+
+    if (!parsedParams.success)
+      throw new AppError(
+        "INVALID_REQUEST",
+        "The account ID must be a positive integer.",
+      );
+
+    const account = service.getBalance(parsedParams.data.id);
+
+    response.status(200).json({
+      id: account.id,
+      balancePaise: account.balancePaise,
+    });
+  };
+
+  return { create, getBalance };
 };
 
 export { createAccountsHandler };

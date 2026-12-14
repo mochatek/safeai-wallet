@@ -18,13 +18,13 @@ const TRANSACTION_STATUS = {
 } as const;
 
 const APP_ERRORS = {
-  ROUTE_NOT_FOUND: {
-    code: "ROUTE_NOT_FOUND",
+  NOT_FOUND: {
+    code: "NOT_FOUND",
     status: 404,
-    message: "The requested route was not found.",
+    message: "The requested resource was not found.",
   },
-  BAD_REQUEST: {
-    code: "BAD_REQUEST",
+  INVALID_REQUEST: {
+    code: "INVALID_REQUEST",
     status: 400,
     message:
       "The request could not be understood or was missing required parameters.",

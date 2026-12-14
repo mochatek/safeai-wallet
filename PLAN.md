@@ -28,7 +28,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - [x] Basic server and wiring
 - [x] Resource structure
 - [x] Create account
-- [ ] Read balance
+- [x] Read balance
 - [ ] Deposit
 - [ ] Transfer
 - [ ] Tests
@@ -61,7 +61,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 ## Next phase plan: account operations
 
-- Plan each operation before implementation; account creation is complete. Next implement balance reads, then deposits, then transfers.
+- Plan each operation before implementation; account creation and balance reads are complete. Next implement deposits, then transfers.
 - Keep each operation's route, handler, Zod schema, repository, and service within `src/modules/accounts/`, adding files as needed.
 - Expose account operations as named methods on one accounts handler object (`create`, `deposit`, `transfer`).
 - Apply the endpoint validation and idempotency rules above; keep balance changes and operation records atomic.
@@ -70,3 +70,8 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 - Add `POST /accounts` under the accounts module. Accept an empty body, insert an account using database defaults, and return `201` with its ID, zero balance, and ISO timestamp.
 - Keep request validation in Zod and persistence in the accounts repository. TypeScript build passes.
+
+## Completed operation: read balance
+
+- Add `GET /accounts/:id/balance`; validate the path ID as a positive safe integer and return `400` for invalid IDs or `404` for missing accounts.
+- Return the account ID and balance in paise. TypeScript build passes.
