@@ -143,7 +143,8 @@ const createAccountsRepository = (database: WalletDatabase) => {
               .set({
                 balancePaise: sql<number>`${accounts.balancePaise} + ${input.amountPaise}`,
               })
-              .where(eq(accounts.id, accountId));
+              .where(eq(accounts.id, accountId))
+              .run();
           }
         }
 

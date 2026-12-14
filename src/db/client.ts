@@ -11,8 +11,10 @@ const migrationsFolder = fileURLToPath(
 );
 
 const createDatabase = (dbPath: AppConfig["databasePath"]) => {
-  const databasePath = resolve(dbPath);
-  mkdirSync(dirname(databasePath), { recursive: true });
+  const isMemoryDatabase = dbPath === ":memory:";
+  const databasePath = isMemoryDatabase ? dbPath : resolve(dbPath);
+
+  if (!isMemoryDatabase) mkdirSync(dirname(databasePath), { recursive: true });
 
   const client = new DatabaseSync(databasePath);
 
