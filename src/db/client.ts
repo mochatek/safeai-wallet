@@ -29,4 +29,8 @@ const createDatabase = (dbPath: AppConfig["databasePath"]) => {
   }
 };
 
+type WalletDatabase = ReturnType<typeof createDatabase>["database"];
+
+export type { WalletDatabase };
+
 export { createDatabase };

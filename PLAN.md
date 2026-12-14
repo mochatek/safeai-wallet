@@ -7,14 +7,14 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 1. **Tooling and project setup** — npm package, ESM scripts, TypeScript configuration, dependencies, and generated-file/database ignores. Runtime uses Node's built-in `node:sqlite` (Node 22.16+ or 24+).
 2. **Schema and migrations** — accounts and shared transactions schema, constraints, migration generation, and persisted runtime database setup.
 3. **Basic server and wiring** — Zod-validated environment with safe defaults injected as config; Express app, health endpoint, error handling, and startup migration; Pino request logging with `AsyncLocalStorage` context and a logger mixin.
-4. **Resource structure** — resource folders under `src/modules/`; shared middleware under `src/middlewares/`.
-5. **Implement modules** — accounts (create/read), deposits, then transfers with validation, atomic balance updates, and idempotency. Plan each module before implementing it.
+4. **Resource structure** — one `src/modules/accounts/` resource for account creation/balance reads, deposits, and transfers; shared middleware stays under `src/middlewares/`.
+5. **Implement accounts operations** — create/read accounts, deposit, then transfer with validation, atomic balance updates, and idempotency. Plan each operation before implementing it.
 6. **Tests** — native `node:test` with in-memory SQLite; cover account operations, successful/refused transfers, idempotency outcomes and conflicts, and concurrent transfers preserving balances.
 7. **Finalize README** — prerequisites, setup, one-command startup, automatic migrations, test command, reference to all endpoints.
 
 ## API and business rules
 
-- `POST /accounts` creates a zero-balance account; `GET /accounts/:id/balance` requires a positive integer ID and returns not found for missing accounts.
+- `POST /accounts` accepts an empty body and creates a zero-balance account; `GET /accounts/:id/balance` requires a positive integer ID and returns not found for missing accounts.
 - `POST /accounts/:id/deposits` requires an existing account and positive safe-integer `amountPaise`.
 - `POST /transfers` requires distinct existing accounts, a positive safe-integer amount, sufficient source funds, and a safe resulting balance.
 - Deposits and transfers require `Idempotency-Key`. Hash the validated request; replay stored definitive outcomes (including insufficient funds) for a matching key/hash and reject a key reused with a different hash. Validation failures do not consume keys; unexpected errors roll back.
@@ -26,8 +26,11 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - [x] Tooling and project setup
 - [x] Schema and migrations
 - [x] Basic server and wiring
-- [ ] Resource structure
-- [ ] Accounts, deposits, and transfers
+- [x] Resource structure
+- [x] Create account
+- [ ] Read balance
+- [ ] Deposit
+- [ ] Transfer
 - [ ] Tests
 - [ ] README
 
@@ -50,10 +53,20 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - Keep account, deposit, and transfer routes and business logic out of this phase. The TypeScript build passes.
 - Use `node:sqlite` with Drizzle's native driver so SQLite does not require a native npm addon or local Python/C++ build toolchain. Drizzle ORM and Kit v1 RC are required; migration files have been converted to the v1 folder format. Node 23.3 lacks `StatementSync.setReturnArrays`, so supported runtimes are Node 22.16+ or 24+.
 
-## Next phase plan: resource structure
+## Completed phase: resource structure
 
-- Create separate `src/modules/accounts`, `src/modules/deposits`, and `src/modules/transfers` folders. Each contains route, handler, Zod request schema, repository, and service modules as needed.
-- Keep shared middleware under `src/middlewares/`.
-- Register resource routers centrally in the Express app; keep health handling separate.
-- Keep table-specific access in the resource repositories and shared transaction persistence in the deposit/transfer operations; avoid generic repository abstractions.
-- Add only the structure and router wiring in this phase. Implement account, deposit, and transfer behavior in the following phase, one module at a time.
+- Use one resource folder, `src/modules/accounts/`, for account creation/read, deposits, and transfers.
+- Add and register the accounts router; keep health handling separate and shared middleware under `src/middlewares/`.
+- Leave operation handlers, validation, repositories, and services for the implementation phase.
+
+## Next phase plan: account operations
+
+- Plan each operation before implementation; account creation is complete. Next implement balance reads, then deposits, then transfers.
+- Keep each operation's route, handler, Zod schema, repository, and service within `src/modules/accounts/`, adding files as needed.
+- Expose account operations as named methods on one accounts handler object (`create`, `deposit`, `transfer`).
+- Apply the endpoint validation and idempotency rules above; keep balance changes and operation records atomic.
+
+## Completed operation: create account
+
+- Add `POST /accounts` under the accounts module. Accept an empty body, insert an account using database defaults, and return `201` with its ID, zero balance, and ISO timestamp.
+- Keep request validation in Zod and persistence in the accounts repository. TypeScript build passes.

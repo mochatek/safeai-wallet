@@ -7,9 +7,9 @@ import { createDatabase } from "./db/client.js";
 const logger = createLogger(config.logLevel);
 
 try {
-  const { client } = createDatabase(config.databasePath);
+  const { client, database } = createDatabase(config.databasePath);
 
-  const app = createApp(logger);
+  const app = createApp(logger, database);
 
   const server: Server = app.listen(config.port, "0.0.0.0", () => {
     logger.info({ env: config.nodeEnv, port: config.port }, "server listening");
