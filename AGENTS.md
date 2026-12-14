@@ -21,7 +21,7 @@ Build a small, understandable wallet API for the backend take-home assessment. P
 - SQLite with Drizzle ORM; use drizzle-kit for migrations.
 - Zod for input validation.
 - Pino for structured logging.
-- Vitest for tests.
+- Native `node:test` for tests.
 
 ## Design and coding
 

@@ -9,7 +9,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 3. **Basic server and wiring** — Zod-validated environment with safe defaults injected as config; Express app, health/readiness endpoints, error handling, and startup migration; Pino request logging with `AsyncLocalStorage` context and a logger mixin.
 4. **Resource structure** — one `src/modules/accounts/` resource for account creation/balance reads, deposits, and transfers; shared middleware stays under `src/middlewares/`.
 5. **Implement accounts operations** — create/read accounts, deposit, then transfer with validation, atomic balance updates, and idempotency. Plan each operation before implementing it.
-6. **Tests** — Vitest with in-memory SQLite; cover account operations, successful/refused transfers, idempotency outcomes and conflicts, and concurrent transfers preserving balances.
+6. **Tests** — native `node:test` with in-memory SQLite; cover account operations, validation, successful/refused transfers, idempotency outcomes and conflicts, and concurrent transfers preserving balances. **Complete.**
 7. **Finalize README** — prerequisites, setup, one-command startup, automatic migrations, test command, reference to all endpoints.
 
 ## API and business rules
@@ -31,7 +31,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - [x] Read balance
 - [x] Deposit
 - [x] Transfer
-- [ ] Tests
+- [x] Tests
 - [ ] README
 
 ## Completed phase: schema and migrations
@@ -59,10 +59,15 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - Add and register the accounts router; keep health handling separate and shared middleware under `src/middlewares/`.
 - Leave operation handlers, validation, repositories, and services for the implementation phase.
 
-## Next phase plan: tests
+## Completed phase: tests
 
-- Add Vitest tests using in-memory SQLite. Cover account creation and balance reads, successful/refused transfers, deposit and transfer idempotency, and concurrent transfers preserving total balances.
-- Avoid starting the persistent server as part of test setup; inject the in-memory Drizzle database into the app.
+- Add native `node:test` coverage for account creation, balance reads, request validation, successful/refused operations, same-key retries, request-hash conflicts, different-key requests, and concurrently scheduled transfers conserving the total balance.
+- Use a fresh in-memory SQLite database per operation test. `npm test` builds the TypeScript app before running the tests; it does not start the persistent server.
+- The transfer tests exposed and fixed a destination balance update that was not being executed. All 17 tests pass.
+
+## Next phase plan: finalize README
+
+- Document the account and health/readiness endpoints, required Idempotency-Key header, error behavior, prerequisites, one-command server startup, automatic migrations, and test command.
 
 ## Completed operation: create account
 
@@ -85,4 +90,5 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - Add `POST /transfers`; validate distinct positive account IDs, positive safe-integer `amountPaise`, and the required `Idempotency-Key`.
 - Hash the validated request; replay a matching successful transfer and reject key reuse with different input.
 - In one immediate SQLite transaction, check both accounts and source funds, update both balances in account-ID order, and record successful transfers only. Insufficient funds returns `409` without recording the key; TypeScript build passes.
+- Check each update result: a missing source or destination returns `404`, while any failure rolls back both balance changes.
 - Add a migration that removes the transaction status column and old insufficient-funds records.
