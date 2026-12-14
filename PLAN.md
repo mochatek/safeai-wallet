@@ -14,7 +14,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, SQLite/Driz
 
 ## API and business rules
 
-- `POST /accounts` creates a zero-balance account; `GET /accounts/:id/balance` reads it.
+- `POST /accounts` creates a zero-balance account; `GET /accounts/:id/balance` requires a positive integer ID and returns not found for missing accounts.
 - `POST /accounts/:id/deposits` requires an existing account and positive safe-integer `amountPaise`.
 - `POST /transfers` requires distinct existing accounts, a positive safe-integer amount, sufficient source funds, and a safe resulting balance.
 - Deposits and transfers require `Idempotency-Key`. Hash the validated request; replay stored definitive outcomes (including insufficient funds) for a matching key/hash and reject a key reused with a different hash. Validation failures do not consume keys; unexpected errors roll back.
@@ -24,9 +24,27 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, SQLite/Driz
 ## Progress
 
 - [x] Tooling and project setup
-- [ ] Schema and migrations
+- [x] Schema and migrations
 - [ ] Basic server and wiring
 - [ ] Resource structure
 - [ ] Accounts, deposits, and transfers
 - [ ] Tests
 - [ ] README
+
+## Completed phase: schema and migrations
+
+- Put each table definition in its own file under `src/db/schemas/`: `accounts.ts` and `transactions.ts`.
+- Define `accounts` with an auto-incrementing integer primary key, integer `balance_paise` defaulting to zero, and a database-generated UTC Unix epoch-millisecond timestamp. Constrain paise values to nonnegative integers; validate positive safe-integer operation amounts in the service.
+- Define one `transactions` table for successful operations and definitive insufficient-funds outcomes: auto-incrementing integer ID, globally unique idempotency key, SHA-256 request hash, `kind` (`deposit` or `transfer`), internal outcome `status`, nullable source account, required destination account, nonnegative integer paise amount, and a database-generated UTC Unix epoch-millisecond timestamp.
+- Define transaction status codes in a centralized application constant and constrain the database to the same set: `DEPOSIT_SUCCEEDED`, `TRANSFER_SUCCEEDED`, and `TRANSFER_INSUFFICIENT_FUNDS`. Keep `kind` and `status` separate so additional outcomes can be added explicitly later.
+- Add foreign keys and table checks: deposits have a null source; transfers have non-null source and destination accounts; status codes must match operation kind; keys and request hashes have valid lengths. Reject self-transfers in service validation.
+- Keep schema definitions in Drizzle and generate a checked-in SQLite migration with drizzle-kit. Runtime migration execution and database connection wiring belong to the following server phase.
+- Do not implement repositories, API routes, or business operations in this phase. TypeScript build passes; server migration execution is part of the next phase.
+
+## Next phase plan: basic server and wiring
+
+- Parse `NODE_ENV`, `HOST`, `PORT`, `DATABASE_PATH`, and `LOG_LEVEL` once with Zod defaults; pass the resulting config into startup and app setup rather than reading environment variables elsewhere.
+- Open the persistent SQLite file, create its parent directory, enable foreign keys, initialize Drizzle with both table schemas, and apply pending migrations before listening.
+- Add Express JSON parsing, a health route, not-found and centralized error handling, and graceful shutdown of the HTTP server and SQLite connection.
+- Add request middleware that starts `AsyncLocalStorage` with a generated request ID and returns it in a response header. Configure Pino `mixin` to read the current request context and log request completion.
+- Keep account, deposit, and transfer routes and business logic out of this phase; finish with a build review and phase commit.
