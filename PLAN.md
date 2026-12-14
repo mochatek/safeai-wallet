@@ -63,7 +63,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 - Add native `node:test` coverage for account creation, balance reads, request validation, successful/refused operations, same-key retries, request-hash conflicts, different-key requests, and concurrently scheduled transfers conserving the total balance.
 - Use a fresh in-memory SQLite database per operation test. `npm test` builds the TypeScript app before running the tests; it does not start the persistent server.
-- The transfer tests exposed and fixed a destination balance update that was not being executed. All 21 tests pass, including successful, refused, and opposing transfer attempts.
+- The transfer tests exposed and fixed a destination balance update that was not being executed. All 19 tests pass, including successful, refused, and opposing transfer attempts.
 
 ## Completed phase: finalize README
 

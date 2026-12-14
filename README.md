@@ -161,13 +161,13 @@ Errors use this response shape:
 }
 ```
 
-| HTTP status | Code         | Examples                                                             |
-| ----------- | ------------ | -------------------------------------------------------------------- |
-| `400`       | `INVALID`    | Invalid account ID, amount, body, or missing/invalid idempotency key |
-| `404`       | `MISSING`    | Account does not exist                                               |
-| `409`       | `CONFLICT`   | Idempotency key reused with different input                          |
-| `422`       | `UNPROCESSABLE` | Source account does not have enough funds for the transfer |
-| `500`       | `UNEXPECTED` | Unexpected server error                                              |
+| HTTP status | Code            | Examples                                                             |
+| ----------- | --------------- | -------------------------------------------------------------------- |
+| `400`       | `INVALID`       | Invalid account ID, amount, body, or missing/invalid idempotency key |
+| `404`       | `MISSING`       | Account does not exist                                               |
+| `409`       | `CONFLICT`      | Idempotency key reused with different input                          |
+| `422`       | `UNPROCESSABLE` | Source account does not have enough funds for the transfer           |
+| `500`       | `UNEXPECTED`    | Unexpected server error                                              |
 
 ## Tests
 
@@ -179,3 +179,9 @@ npm run build
 - Tests use a fresh in-memory SQLite database and do not start the persistent server.
 - `npm test` builds the app before running the native `node:test` suite.
 - `npm run build` runs the build alone.
+
+## One thing I’d change
+
+- I’d add authentication and account-level authorization so clients can only access accounts they’re allowed to use.
+- I’d also version the public API under `/api/v1/`, add a transaction lookup endpoint for clients to confirm completed operations, and support optional webhooks after deposits and transfers with the transaction status.
+- With more time, I’d add Biome for linting and formatting and run its checks before each commit.
