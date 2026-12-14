@@ -1,9 +1,31 @@
 import { Router } from "express";
+import { sql } from "drizzle-orm";
+import type { WalletDatabase } from "../../db/client.js";
 
-const healthRouter = Router();
+const createHealthRouter = (database: WalletDatabase) => {
+  const router = Router();
 
-healthRouter.get("/health", (_request, response) => {
-  response.status(200).json({ status: "ok" });
-});
+  router.get("/health", (_request, response) => {
+    response.status(200).json({ status: "healthy" });
+  });
 
-export default healthRouter;
+  router.get("/ready", (request, response) => {
+    let isReady = request.app.locals.isReady === true;
+
+    if (isReady) {
+      try {
+        database.get(sql`SELECT 1`);
+      } catch {
+        isReady = false;
+      }
+    }
+
+    response
+      .status(isReady ? 200 : 503)
+      .json({ status: isReady ? "ready" : "not_ready" });
+  });
+
+  return router;
+};
+
+export { createHealthRouter };

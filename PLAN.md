@@ -6,7 +6,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 1. **Tooling and project setup** — npm package, ESM scripts, TypeScript configuration, dependencies, and generated-file/database ignores. Runtime uses Node's built-in `node:sqlite` (Node 22.16+ or 24+).
 2. **Schema and migrations** — accounts and shared transactions schema, constraints, migration generation, and persisted runtime database setup.
-3. **Basic server and wiring** — Zod-validated environment with safe defaults injected as config; Express app, health endpoint, error handling, and startup migration; Pino request logging with `AsyncLocalStorage` context and a logger mixin.
+3. **Basic server and wiring** — Zod-validated environment with safe defaults injected as config; Express app, health/readiness endpoints, error handling, and startup migration; Pino request logging with `AsyncLocalStorage` context and a logger mixin.
 4. **Resource structure** — one `src/modules/accounts/` resource for account creation/balance reads, deposits, and transfers; shared middleware stays under `src/middlewares/`.
 5. **Implement accounts operations** — create/read accounts, deposit, then transfer with validation, atomic balance updates, and idempotency. Plan each operation before implementing it.
 6. **Tests** — Vitest with in-memory SQLite; cover account operations, successful/refused transfers, idempotency outcomes and conflicts, and concurrent transfers preserving balances.
@@ -48,7 +48,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 - Parse `NODE_ENV`, `PORT`, `DATABASE_PATH`, and `LOG_LEVEL` once with Zod defaults; pass the resulting config into startup and app setup rather than reading environment variables elsewhere.
 - Open the persistent SQLite file, create its parent directory, enable foreign keys, initialize Drizzle with both table schemas, and apply pending migrations before listening.
-- Add Express JSON parsing, a health module under `src/modules/health/`, and graceful shutdown of the HTTP server and SQLite connection.
+- Add Express JSON parsing, `/health` liveness and `/ready` readiness endpoints under `src/modules/health/`, and graceful shutdown of the HTTP server and SQLite connection. `/health` returns healthy while the process can respond. `/ready` requires the app readiness flag and a passing database probe; the flag is set after listening and reset during shutdown.
 - Keep request-context, not-found, and error-handler middleware under `src/middlewares/`. The 404 middleware throws an `AppError`; the global error handler maps application error codes to all HTTP statuses and response bodies. Request IDs flow through `AsyncLocalStorage` and Pino's `mixin` and are returned in a response header.
 - Keep account, deposit, and transfer routes and business logic out of this phase. The TypeScript build passes.
 - Use `node:sqlite` with Drizzle's native driver so SQLite does not require a native npm addon or local Python/C++ build toolchain. Drizzle ORM and Kit v1 RC are required; migration files have been converted to the v1 folder format. Node 23.3 lacks `StatementSync.setReturnArrays`, so supported runtimes are Node 22.16+ or 24+.

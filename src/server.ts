@@ -12,6 +12,7 @@ try {
   const app = createApp(logger, database);
 
   const server: Server = app.listen(config.port, "0.0.0.0", () => {
+    app.locals.isReady = true;
     logger.info({ env: config.nodeEnv, port: config.port }, "server listening");
   });
 
@@ -20,6 +21,7 @@ try {
   const shutdown = async (signal: string, exitCode = 0) => {
     if (isShuttingDown) return;
     isShuttingDown = true;
+    app.locals.isReady = false;
 
     logger.info({ signal }, "Shutdown initiated");
 
