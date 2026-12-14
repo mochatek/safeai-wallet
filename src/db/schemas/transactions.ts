@@ -5,7 +5,7 @@ import {
   TRANSACTION_KIND,
   TRANSACTION_KIND_VALUES,
   TRANSACTION_STATUS_VALUES,
-} from "../../common/constants.js";
+} from "../../shared/constants.js";
 
 const transactions = sqliteTable(
   "transactions",
