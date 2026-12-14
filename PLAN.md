@@ -15,7 +15,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 ## API and business rules
 
 - `POST /accounts` accepts an empty body and creates a zero-balance account; `GET /accounts/:id/balance` requires a positive integer ID and returns not found for missing accounts.
-- `POST /accounts/:id/deposits` requires an existing account and positive safe-integer `amountPaise`.
+- `POST /accounts/:id/deposit` requires an existing account, positive safe-integer `amountPaise`, and an `Idempotency-Key` header.
 - `POST /transfers` requires distinct existing accounts, a positive safe-integer amount, sufficient source funds, and a safe resulting balance.
 - Deposits and transfers require `Idempotency-Key`. Hash the validated request; replay stored definitive outcomes (including insufficient funds) for a matching key/hash and reject a key reused with a different hash. Validation failures do not consume keys; unexpected errors roll back.
 - Store balances as integer paise. Keep account balances and a shared operation table (`kind`, `status`; deposit source is null). Commit each outcome and any balance changes atomically; debit conditionally and update transfer accounts in stable ID order.
@@ -29,7 +29,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - [x] Resource structure
 - [x] Create account
 - [x] Read balance
-- [ ] Deposit
+- [x] Deposit
 - [ ] Transfer
 - [ ] Tests
 - [ ] README
@@ -61,7 +61,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 ## Next phase plan: account operations
 
-- Plan each operation before implementation; account creation and balance reads are complete. Next implement deposits, then transfers.
+- Plan each operation before implementation; account creation, balance reads, and deposits are complete. Next implement transfers.
 - Keep each operation's route, handler, Zod schema, repository, and service within `src/modules/accounts/`, adding files as needed.
 - Expose account operations as named methods on one accounts handler object (`create`, `deposit`, `transfer`).
 - Apply the endpoint validation and idempotency rules above; keep balance changes and operation records atomic.
@@ -75,3 +75,9 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 - Add `GET /accounts/:id/balance`; validate the path ID as a positive safe integer and return `400` for invalid IDs or `404` for missing accounts.
 - Return the account ID and balance in paise. TypeScript build passes.
+
+## Completed operation: deposit
+
+- Add `POST /accounts/:id/deposit`; require a positive safe-integer amount and a nonempty `Idempotency-Key` of at most 255 characters.
+- Hash the validated operation, replay matching successful requests, and reject key reuse with a different request using `409`.
+- In one immediate SQLite transaction, update the account balance and record the deposit. Missing accounts fail without recording the key. TypeScript build passes.

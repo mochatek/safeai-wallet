@@ -6,4 +6,15 @@ const accountIdParamsSchema = z.object({
   id: z.coerce.number().int().positive(),
 });
 
-export { accountIdParamsSchema, createAccountRequestSchema };
+const depositRequestSchema = z.object({
+  amountPaise: z.number().int().positive(),
+}).strict();
+
+const idempotencyKeySchema = z.string().trim().min(1).max(255);
+
+export {
+  accountIdParamsSchema,
+  createAccountRequestSchema,
+  depositRequestSchema,
+  idempotencyKeySchema,
+};

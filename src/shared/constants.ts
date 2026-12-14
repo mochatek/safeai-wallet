@@ -29,6 +29,11 @@ const APP_ERRORS = {
     message:
       "The request could not be understood or was missing required parameters.",
   },
+  CONFLICT: {
+    code: "CONFLICT",
+    status: 409,
+    message: "The request conflicts with the current state of the resource.",
+  },
   INTERNAL_SERVER_ERROR: {
     code: "INTERNAL_SERVER_ERROR",
     status: 500,

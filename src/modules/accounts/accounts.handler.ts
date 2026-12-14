@@ -3,6 +3,8 @@ import { AppError } from "../../shared/error.js";
 import {
   accountIdParamsSchema,
   createAccountRequestSchema,
+  depositRequestSchema,
+  idempotencyKeySchema,
 } from "./accounts.schema.js";
 import type { createAccountsService } from "./accounts.service.js";
 import { APP_ERRORS } from "../../shared/constants.js";
@@ -22,7 +24,7 @@ const createAccountsHandler = (service: AccountsService) => {
     const account = service.createAccount();
 
     response.status(201).json({
-      id: account.id,
+      accountId: account.id,
       balancePaise: account.balancePaise,
       createdAt: account.createdAt.toISOString(),
     });
@@ -33,19 +35,56 @@ const createAccountsHandler = (service: AccountsService) => {
 
     if (!parsedParams.success)
       throw new AppError(
-        "INVALID_REQUEST",
+        APP_ERRORS.INVALID_REQUEST.code,
         "The account ID must be a positive integer.",
       );
 
     const account = service.getBalance(parsedParams.data.id);
 
     response.status(200).json({
-      id: account.id,
+      accountId: account.id,
       balancePaise: account.balancePaise,
     });
   };
 
-  return { create, getBalance };
+  const deposit: RequestHandler = (request, response) => {
+    const parsedParams = accountIdParamsSchema.safeParse(request.params);
+    if (!parsedParams.success)
+      throw new AppError(
+        APP_ERRORS.INVALID_REQUEST.code,
+        "The account ID must be a positive integer.",
+      );
+
+    const parsedKey = idempotencyKeySchema.safeParse(
+      request.get("Idempotency-Key"),
+    );
+    if (!parsedKey.success)
+      throw new AppError(
+        APP_ERRORS.INVALID_REQUEST.code,
+        "A valid Idempotency-Key header is required.",
+      );
+
+    const parsedBody = depositRequestSchema.safeParse(request.body);
+    if (!parsedBody.success)
+      throw new AppError(
+        APP_ERRORS.INVALID_REQUEST.code,
+        "amountPaise must be a positive safe integer.",
+      );
+
+    const transaction = service.deposit(
+      parsedParams.data.id,
+      parsedBody.data.amountPaise,
+      parsedKey.data,
+    );
+
+    response.status(201).json({
+      transactionId: transaction.id,
+      accountId: transaction.toAccountId,
+      depositPaise: transaction.amountPaise,
+    });
+  };
+
+  return { create, getBalance, deposit };
 };
 
 export { createAccountsHandler };
