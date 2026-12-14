@@ -1,23 +1,25 @@
 import { sql } from "drizzle-orm";
-import { check, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  check,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 import accounts from "./accounts.js";
 import {
   TRANSACTION_KIND,
   TRANSACTION_KIND_VALUES,
-  TRANSACTION_STATUS_VALUES,
 } from "../../shared/constants.js";
 
 const transactions = sqliteTable(
   "transactions",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    idempotencyKey: text("idempotency_key").notNull().unique(),
+    idempotencyKey: text("idempotency_key").notNull(),
     requestHash: text("request_hash").notNull(),
     kind: text("kind", {
       enum: TRANSACTION_KIND_VALUES,
-    }).notNull(),
-    status: text("status", {
-      enum: TRANSACTION_STATUS_VALUES,
     }).notNull(),
     fromAccountId: integer("from_account_id").references(() => accounts.id, {
       onDelete: "restrict",
@@ -31,13 +33,10 @@ const transactions = sqliteTable(
       .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
   },
   (table) => [
-    check("transactions_amount_range_check", sql`${table.amountPaise} > 0`),
-    check(
-      "transactions_status_check",
-      sql`${table.status} IN (${sql.raw(
-        TRANSACTION_STATUS_VALUES.map((status) => `'${status}'`).join(", "),
-      )})`,
+    uniqueIndex("transactions_idempotency_key_unique").on(
+      table.idempotencyKey,
     ),
+    check("transactions_amount_range_check", sql`${table.amountPaise} > 0`),
     check(
       "transactions_kind_check",
       sql`${table.kind} IN (${sql.raw(

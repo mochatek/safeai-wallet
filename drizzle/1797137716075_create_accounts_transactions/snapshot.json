@@ -1,10 +1,10 @@
 {
+  "version": "7",
   "dialect": "sqlite",
-  "id": "8e1c2173-6121-49e4-b323-c6c5973b3c37",
+  "id": "c7a58b07-4c04-42de-9fb8-00184d8b44ab",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
-  "version": "7",
   "ddl": [
     {
       "name": "accounts",
@@ -86,16 +86,6 @@
     },
     {
       "table": "transactions",
-      "name": "status",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "transactions",
       "name": "from_account_id",
       "type": "integer",
       "notNull": false,
@@ -150,7 +140,7 @@
     },
     {
       "table": "transactions",
-      "name": "transactions_from_account_id_accounts_id_fk",
+      "name": "fk_transactions_from_account_id_accounts_id_fk",
       "columns": [
         "from_account_id"
       ],
@@ -165,7 +155,7 @@
     },
     {
       "table": "transactions",
-      "name": "transactions_to_account_id_accounts_id_fk",
+      "name": "fk_transactions_to_account_id_accounts_id_fk",
       "columns": [
         "to_account_id"
       ],
@@ -199,31 +189,25 @@
     {
       "table": "accounts",
       "name": "accounts_balance_range_check",
-      "value": "\"accounts\".\"balance_paise\" >= 0",
+      "value": "\"balance_paise\" >= 0",
       "entityType": "checks"
     },
     {
       "table": "transactions",
       "name": "transactions_amount_range_check",
-      "value": "\"transactions\".\"amount_paise\" > 0",
-      "entityType": "checks"
-    },
-    {
-      "table": "transactions",
-      "name": "transactions_status_check",
-      "value": "\"transactions\".\"status\" IN ('DEPOSIT_SUCCEEDED', 'TRANSFER_SUCCEEDED', 'TRANSFER_INSUFFICIENT_FUNDS')",
+      "value": "\"amount_paise\" > 0",
       "entityType": "checks"
     },
     {
       "table": "transactions",
       "name": "transactions_kind_check",
-      "value": "\"transactions\".\"kind\" IN ('DEPOSIT', 'TRANSFER')",
+      "value": "\"kind\" IN ('DEPOSIT', 'TRANSFER')",
       "entityType": "checks"
     },
     {
       "table": "transactions",
       "name": "transactions_kind_from_account_check",
-      "value": "(\"transactions\".\"kind\" = 'DEPOSIT' AND \"transactions\".\"from_account_id\" IS NULL) OR (\"transactions\".\"kind\" = 'TRANSFER' AND \"transactions\".\"from_account_id\" IS NOT NULL)",
+      "value": "(\"kind\" = 'DEPOSIT' AND \"from_account_id\" IS NULL) OR (\"kind\" = 'TRANSFER' AND \"from_account_id\" IS NOT NULL)",
       "entityType": "checks"
     }
   ],

@@ -5,6 +5,7 @@ import {
   createAccountRequestSchema,
   depositRequestSchema,
   idempotencyKeySchema,
+  transferRequestSchema,
 } from "./accounts.schema.js";
 import type { createAccountsService } from "./accounts.service.js";
 import { APP_ERRORS } from "../../shared/constants.js";
@@ -26,7 +27,7 @@ const createAccountsHandler = (service: AccountsService) => {
     response.status(201).json({
       accountId: account.id,
       balancePaise: account.balancePaise,
-      createdAt: account.createdAt.toISOString(),
+      createdAt: account.createdAt,
     });
   };
 
@@ -81,10 +82,49 @@ const createAccountsHandler = (service: AccountsService) => {
       transactionId: transaction.id,
       accountId: transaction.toAccountId,
       depositPaise: transaction.amountPaise,
+      depositedAt: transaction.createdAt,
     });
   };
 
-  return { create, getBalance, deposit };
+  const transfer: RequestHandler = (request, response) => {
+    const parsedKey = idempotencyKeySchema.safeParse(
+      request.get("Idempotency-Key"),
+    );
+    if (!parsedKey.success)
+      throw new AppError(
+        APP_ERRORS.INVALID_REQUEST.code,
+        "A valid Idempotency-Key header is required.",
+      );
+
+    const parsedBody = transferRequestSchema.safeParse(request.body);
+    if (!parsedBody.success)
+      throw new AppError(
+        APP_ERRORS.INVALID_REQUEST.code,
+        parsedBody.error.issues
+          .map((issue) => {
+            const path = issue.path.join(".");
+            return path ? `${path}: ${issue.message}` : issue.message;
+          })
+          .join("; "),
+      );
+
+    const transaction = service.transfer(
+      parsedBody.data.fromAccountId,
+      parsedBody.data.toAccountId,
+      parsedBody.data.amountPaise,
+      parsedKey.data,
+    );
+
+    response.status(201).json({
+      transactionId: transaction.id,
+      fromAccountId: transaction.fromAccountId,
+      toAccountId: transaction.toAccountId,
+      transferPaise: transaction.amountPaise,
+      transferedAt: transaction.createdAt,
+    });
+  };
+
+  return { create, getBalance, deposit, transfer };
 };
 
 export { createAccountsHandler };

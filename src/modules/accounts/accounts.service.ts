@@ -43,7 +43,33 @@ const createAccountsService = (repository: AccountsRepository) => {
     });
   };
 
-  return { createAccount, getBalance, deposit };
+  const transfer = (
+    fromAccountId: number,
+    toAccountId: number,
+    amountPaise: number,
+    idempotencyKey: string,
+  ) => {
+    const requestHash = createHash("sha256")
+      .update(
+        JSON.stringify({
+          kind: TRANSACTION_KIND.TRANSFER,
+          fromAccountId,
+          toAccountId,
+          amountPaise,
+        }),
+      )
+      .digest("hex");
+
+    return repository.createTransfer({
+      fromAccountId,
+      toAccountId,
+      amountPaise,
+      idempotencyKey,
+      requestHash,
+    });
+  };
+
+  return { createAccount, getBalance, deposit, transfer };
 };
 
 export { createAccountsService };
