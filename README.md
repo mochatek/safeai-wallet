@@ -147,15 +147,16 @@ Content-Type: application/json
 
 - The service computes a request hash from the validated operation.
 - Repeating a successful request with the same key and same input returns the original transaction; reusing the key with different input returns `409 Conflict`.
-- A new key represents a new operation, even if its input matches a previous request. - Failed operations are not recorded, so a retry can succeed after the issue is resolved.
+- A new key represents a new operation, even if its input matches a previous request.
+- Failed operations are not recorded, so a retry can succeed after the issue is resolved.
 
 Errors use this response shape:
 
 ```json
 {
   "error": {
-    "code": "CONFLICT",
-    "message": "The source account has insufficient funds."
+    "code": "UNPROCESSABLE",
+    "message": "The source account has insufficient funds for this transfer."
   }
 }
 ```
@@ -164,7 +165,8 @@ Errors use this response shape:
 | ----------- | ------------ | -------------------------------------------------------------------- |
 | `400`       | `INVALID`    | Invalid account ID, amount, body, or missing/invalid idempotency key |
 | `404`       | `MISSING`    | Account does not exist                                               |
-| `409`       | `CONFLICT`   | Insufficient funds or idempotency key reused with different input    |
+| `409`       | `CONFLICT`   | Idempotency key reused with different input                          |
+| `422`       | `UNPROCESSABLE` | Source account does not have enough funds for the transfer |
 | `500`       | `UNEXPECTED` | Unexpected server error                                              |
 
 ## Tests
@@ -174,5 +176,6 @@ npm test
 npm run build
 ```
 
-- Tests use a fresh in-memory SQLite database and do not start the persistent server. - `npm test` builds the app before running the native `node:test` suite
+- Tests use a fresh in-memory SQLite database and do not start the persistent server.
+- `npm test` builds the app before running the native `node:test` suite.
 - `npm run build` runs the build alone.

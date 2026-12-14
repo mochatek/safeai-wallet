@@ -28,7 +28,7 @@ const transactions = sqliteTable(
       .notNull()
       .references(() => accounts.id, { onDelete: "restrict" }),
     amountPaise: integer("amount_paise").notNull(),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
+    createdAt: integer("created_at")
       .notNull()
       .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
   },

@@ -22,6 +22,12 @@ const APP_ERRORS = {
     status: 409,
     message: "The request conflicts with the current state of the resource.",
   },
+  UNPROCESSABLE: {
+    code: "UNPROCESSABLE",
+    status: 422,
+    message:
+      "The request could not be processed due to business rule violations.",
+  },
   UNEXPECTED: {
     code: "UNEXPECTED",
     status: 500,
@@ -29,8 +35,4 @@ const APP_ERRORS = {
   },
 } as const;
 
-export {
-  TRANSACTION_KIND,
-  TRANSACTION_KIND_VALUES,
-  APP_ERRORS,
-};
+export { TRANSACTION_KIND, TRANSACTION_KIND_VALUES, APP_ERRORS };

@@ -127,8 +127,8 @@ const createAccountsRepository = (database: WalletDatabase) => {
                 );
 
               throw new AppError(
-                APP_ERRORS.CONFLICT.code,
-                "The source account has insufficient funds.",
+                APP_ERRORS.UNPROCESSABLE.code,
+                "The source account has insufficient funds for this transfer.",
               );
             }
           } else {

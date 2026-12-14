@@ -6,7 +6,7 @@ const accounts = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     balancePaise: integer("balance_paise").notNull().default(0),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
+    createdAt: integer("created_at")
       .notNull()
       .default(sql`(CAST(unixepoch('subsec') * 1000 AS INTEGER))`),
   },

@@ -17,7 +17,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - `POST /accounts` accepts an empty body and creates a zero-balance account; `GET /accounts/:id/balance` requires a positive integer ID and returns not found for missing accounts.
 - `POST /accounts/:id/deposit` requires an existing account, positive safe-integer `amountPaise`, and an `Idempotency-Key` header.
 - `POST /accounts/transfer` requires distinct existing accounts, a positive safe-integer amount, and sufficient source funds.
-- Deposits and transfers require `Idempotency-Key`. Hash the validated request; replay successful operations for a matching key/hash and reject a key reused with a different hash. Failed requests do not consume keys; unexpected errors roll back.
+- Deposits and transfers require `Idempotency-Key`. Hash the validated request; replay successful operations for a matching key/hash and reject a key reused with a different hash. Insufficient funds returns `422`; failed requests do not consume keys.
 - Store balances as integer paise. Keep a shared successful-operation table (`kind`; deposit source is null). Commit each operation and balance changes atomically; debit conditionally and update transfer accounts in stable ID order.
 - Use a persistent, Git-ignored SQLite file at runtime; create it and apply pending migrations at server startup. Tests use in-memory SQLite.
 
@@ -39,7 +39,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 - Put each table definition in its own file under `src/db/schemas/`: `accounts.ts` and `transactions.ts`.
 - Define `accounts` with an auto-incrementing integer primary key, integer `balance_paise` defaulting to zero, and a database-generated UTC Unix epoch-millisecond timestamp. Constrain paise values to nonnegative integers; validate positive safe-integer operation amounts in the service.
 - Define one `transactions` table for successful operations only: auto-incrementing integer ID, globally unique idempotency key, SHA-256 request hash, `kind` (`deposit` or `transfer`), nullable source account, required destination account, positive integer paise amount, and a database-generated UTC Unix epoch-millisecond timestamp.
-- Do not persist refused transfers. Insufficient funds returns `409` without consuming the idempotency key, so a retry is evaluated against the current balance.
+- Do not persist refused transfers. Insufficient funds returns `422` without consuming the idempotency key, so a retry is evaluated against the current balance.
 - Add foreign keys and table checks: deposits have a null source; transfers have non-null source and destination accounts; keys and request hashes have valid lengths. Reject self-transfers in service validation.
 - Keep schema definitions in Drizzle and generate a checked-in SQLite migration with drizzle-kit. Runtime migration execution and database connection wiring belong to the following server phase.
 - Do not implement repositories, API routes, or business operations in this phase. TypeScript build passes; server migration execution is part of the next phase.
@@ -63,7 +63,7 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 - Add native `node:test` coverage for account creation, balance reads, request validation, successful/refused operations, same-key retries, request-hash conflicts, different-key requests, and concurrently scheduled transfers conserving the total balance.
 - Use a fresh in-memory SQLite database per operation test. `npm test` builds the TypeScript app before running the tests; it does not start the persistent server.
-- The transfer tests exposed and fixed a destination balance update that was not being executed. All 17 tests pass.
+- The transfer tests exposed and fixed a destination balance update that was not being executed. All 21 tests pass, including successful, refused, and opposing transfer attempts.
 
 ## Completed phase: finalize README
 
@@ -89,6 +89,6 @@ Build a small Express wallet API with Node.js/TypeScript ES modules, built-in `n
 
 - Add `POST /accounts/transfer`; validate distinct positive account IDs, positive safe-integer `amountPaise`, and the required `Idempotency-Key`.
 - Hash the validated request; replay a matching successful transfer and reject key reuse with different input.
-- In one immediate SQLite transaction, check both accounts and source funds, update both balances in account-ID order, and record successful transfers only. Insufficient funds returns `409` without recording the key; TypeScript build passes.
+- In one immediate SQLite transaction, check both accounts and source funds, update both balances in account-ID order, and record successful transfers only. Insufficient funds returns `422` without recording the key; TypeScript build passes.
 - Check each update result: a missing source or destination returns `404`, while any failure rolls back both balance changes.
 - Add a migration that removes the transaction status column and old insufficient-funds records.

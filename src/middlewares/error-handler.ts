@@ -11,12 +11,11 @@ const createErrorHandler =
       return;
     }
 
-    const code =
-      error instanceof AppError
-        ? error.code
-        : APP_ERRORS.UNEXPECTED.code;
-
-    const message = error.message || APP_ERRORS[code].message;
+    const isAppError = error instanceof AppError;
+    const code = isAppError ? error.code : APP_ERRORS.UNEXPECTED.code;
+    const message = isAppError
+      ? error.message || APP_ERRORS[code].message
+      : APP_ERRORS.UNEXPECTED.message;
     const status = APP_ERRORS[code].status;
 
     logger.error({ err: error }, "request failed");
